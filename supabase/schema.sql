@@ -42,6 +42,16 @@ CREATE TABLE public.phase_definitions (
     description TEXT
 );
 
+-- Badge definitions (available badges/achievements)
+CREATE TABLE public.badge_definitions (
+    badge_id TEXT PRIMARY KEY,
+    name TEXT NOT NULL,
+    description TEXT,
+    rarity TEXT NOT NULL DEFAULT 'common' CHECK (rarity IN ('common', 'rare', 'epic', 'legendary')),
+    icon TEXT,
+    unlock_criteria JSONB DEFAULT '{}'
+);
+
 -- Quests table
 CREATE TABLE public.quests (
     id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
@@ -171,6 +181,38 @@ CREATE POLICY "Anyone can view leaderboard" ON public.leaderboard_entries FOR SE
 ALTER TABLE public.phase_definitions ENABLE ROW LEVEL SECURITY;
 CREATE POLICY "Anyone can view phases" ON public.phase_definitions FOR SELECT USING (true);
 
+-- Public read access for badge definitions
+ALTER TABLE public.badge_definitions ENABLE ROW LEVEL SECURITY;
+CREATE POLICY "Anyone can view badge definitions" ON public.badge_definitions FOR SELECT USING (true);
+
 -- Public read access for tournaments
 ALTER TABLE public.tournaments ENABLE ROW LEVEL SECURITY;
 CREATE POLICY "Anyone can view tournaments" ON public.tournaments FOR SELECT USING (true);
+
+-- Insert initial phase definitions
+INSERT INTO public.phase_definitions (phase_name, min_level, passive_bonuses, display_order, description) VALUES
+('infant', 1, '{}', 1, 'The beginning of your journey. Every hunter starts here.'),
+('youth', 10, '{"xp_multiplier": 1.1}', 2, 'You are growing stronger. 10% XP bonus.'),
+('adult', 25, '{"xp_multiplier": 1.2, "flat_points_bonus": 2}', 3, 'A capable hunter. 20% XP bonus and +2 flat points per quest.'),
+('elite', 50, '{"xp_multiplier": 1.3, "flat_points_bonus": 5}', 4, 'Among the elite. 30% XP bonus and +5 flat points per quest.'),
+('monarch', 100, '{"xp_multiplier": 1.5, "flat_points_bonus": 10}', 5, 'A true monarch. 50% XP bonus and +10 flat points per quest.');
+
+-- Insert initial badge definitions
+INSERT INTO public.badge_definitions (badge_id, name, description, rarity, unlock_criteria) VALUES
+('first_quest', 'First Steps', 'Complete your first quest', 'common', '{"quests_completed": 1}'),
+('perfect_day', 'Perfect Day', 'Complete all daily quests on time', 'rare', '{"daily_completion": true}'),
+('week_streak', 'Dedicated', 'Maintain a 7-day streak', 'rare', '{"streak_days": 7}'),
+('month_streak', 'Unwavering', 'Maintain a 30-day streak', 'epic', '{"streak_days": 30}'),
+('level_10', 'Growing Power', 'Reach level 10', 'common', '{"level": 10}'),
+('level_25', 'Rising Hunter', 'Reach level 25', 'rare', '{"level": 25}'),
+('level_50', 'Elite Hunter', 'Reach level 50', 'epic', '{"level": 50}'),
+('level_100', 'Monarch', 'Reach level 100', 'legendary', '{"level": 100}'),
+('combo_5', 'Combo Master', 'Achieve a 5x combo', 'rare', '{"combo": 5}'),
+('combo_10', 'Unstoppable', 'Achieve a 10x combo', 'epic', '{"combo": 10}');
+
+-- Insert initial config
+INSERT INTO public.config (key, value, description) VALUES
+('perfect_day', '{"stat_bonus": 5}', 'Bonus stats awarded for completing all daily quests'),
+('xp_curve', '{"base": 100, "multiplier": 1.5}', 'Experience points required per level'),
+('combo_multiplier', '{"base": 0.1, "max": 2.0}', 'Combo bonus multiplier settings'),
+('max_daily_quests', '{"count": 5}', 'Maximum daily quests per user');

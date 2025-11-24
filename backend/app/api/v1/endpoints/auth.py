@@ -8,16 +8,23 @@ router = APIRouter()
 @router.post("/signup")
 async def signup(user_data: UserCreate):
     try:
+        # Sign up with Supabase Auth
         auth_response = supabase.auth.sign_up({
             "email": user_data.email,
-            "password": user_data.password
+            "password": user_data.password,
+            "options": {
+                "data": {
+                    "username": user_data.username
+                }
+            }
         })
         
         if not auth_response.user:
             raise HTTPException(status_code=400, detail="Signup failed")
         
-        user_id = auth_response.user.id
+        user_id = str(auth_response.user.id)
         
+        # Create user profile
         supabase_admin.table("users").insert({
             "id": user_id,
             "email": user_data.email,
@@ -25,13 +32,23 @@ async def signup(user_data: UserCreate):
             "created_at": datetime.utcnow().isoformat()
         }).execute()
         
+        # Create user stats
         supabase_admin.table("stats").insert({
             "user_id": user_id,
+            "strength": 0,
+            "discipline": 0,
+            "intelligence": 0,
+            "vitality": 0,
+            "focus": 0,
+            "skill": 0,
             "total_points": 0,
             "level": 1,
-            "phase": "infant"
+            "phase": "infant",
+            "level_progress": 0.0,
+            "last_updated": datetime.utcnow().isoformat()
         }).execute()
         
+        # Create user streaks
         supabase_admin.table("streaks").insert({
             "user_id": user_id,
             "current_streak": 0,
