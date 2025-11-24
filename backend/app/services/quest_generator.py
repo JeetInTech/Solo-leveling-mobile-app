@@ -4,12 +4,6 @@ import random
 from app.core.supabase import supabase_admin
 
 try:
-    from openai import OpenAI
-    OPENAI_AVAILABLE = True
-except ImportError:
-    OPENAI_AVAILABLE = False
-
-try:
     import google.generativeai as genai
     GEMINI_AVAILABLE = True
 except ImportError:
@@ -17,11 +11,7 @@ except ImportError:
 
 class QuestGeneratorService:
     def __init__(self, openai_key: Optional[str] = None, gemini_key: Optional[str] = None):
-        self.openai_client = None
         self.gemini_model = None
-        
-        if OPENAI_AVAILABLE and openai_key:
-            self.openai_client = OpenAI(api_key=openai_key)
         
         if GEMINI_AVAILABLE and gemini_key:
             genai.configure(api_key=gemini_key)
@@ -95,14 +85,7 @@ Generate quests in JSON format with fields: title, description, target_duration_
 Focus on realistic, achievable tasks that build habits. Mix different stat targets."""
         
         try:
-            if self.openai_client:
-                response = self.openai_client.chat.completions.create(
-                    model="gpt-3.5-turbo",
-                    messages=[{"role": "user", "content": prompt}],
-                    temperature=0.8
-                )
-                return self._parse_ai_response(response.choices[0].message.content)
-            elif self.gemini_model:
+            if self.gemini_model:
                 response = self.gemini_model.generate_content(prompt)
                 return self._parse_ai_response(response.text)
         except Exception as e:
@@ -122,32 +105,21 @@ Focus on realistic, achievable tasks that build habits. Mix different stat targe
         return []
     
     async def _generate_template_quests(self, user_id: str, difficulty: int, count: int) -> List[Dict[str, Any]]:
-        templates = supabase_admin.table("quest_templates") \
-            .select("*") \
-            .eq("active", True) \
-            .execute()
+        # Use hardcoded quests directly (AI handles generation in _generate_ai_quests)
+        return self._get_fallback_quests(count)
         
-        if not templates.data:
-            return self._get_fallback_quests(count)
+        # quests = []
+        # for template in selected:
+        #     quests.append({
+        #         "title": template["title"],
+        #         "description": template["description"],
+        #         "target_duration_sec": template["target_duration_sec"],
+        #         "reward_points": template["reward_points"],
+        #         "difficulty": template["difficulty"],
+        #         "stat_target": template["stat_target"]
+        #     })
         
-        filtered = [t for t in templates.data if abs(t["difficulty"] - difficulty) <= 1]
-        if not filtered:
-            filtered = templates.data
-        
-        selected = random.sample(filtered, min(count, len(filtered)))
-        
-        quests = []
-        for template in selected:
-            quests.append({
-                "title": template["title"],
-                "description": template["description"],
-                "target_duration_sec": template["target_duration_sec"],
-                "reward_points": template["reward_points"],
-                "difficulty": template["difficulty"],
-                "stat_target": template["stat_target"]
-            })
-        
-        return quests
+        # return quests
     
     def _get_fallback_quests(self, count: int) -> List[Dict[str, Any]]:
         fallback = [

@@ -46,14 +46,14 @@ export const AvatarFace: React.FC<AvatarFaceProps> = ({
 
   const getMoodEmoji = () => {
     const emojis: { [key: string]: string } = {
-      happy: ICONS.happy,
-      neutral: ICONS.neutral,
-      focused: ICONS.focused,
-      tired: ICONS.tired,
-      excited: ICONS.excited,
-      determined: ICONS.determined,
+      happy: '◉',
+      neutral: '◎',
+      focused: '◈',
+      tired: '○',
+      excited: '✦',
+      determined: '◆',
     }
-    return emojis[mood] || ICONS.neutral
+    return emojis[mood] || '◎'
   }
 
   return (

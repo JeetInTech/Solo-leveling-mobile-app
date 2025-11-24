@@ -46,6 +46,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }
 
   const signUp = async (email: string, password: string, username: string) => {
+    // Use backend signup to create user + stats + streaks
     const { data, error } = await supabase.auth.signUp({
       email,
       password,
@@ -56,6 +57,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       },
     })
     if (error) throw error
+    
+    // Backend will create user profile via webhook or we need to call it
+    // For now, user is created in auth but we need profile/stats
     setUser(data.user ? { id: data.user.id, email: data.user.email || '' } : null)
   }
 

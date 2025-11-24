@@ -216,3 +216,40 @@ INSERT INTO public.config (key, value, description) VALUES
 ('xp_curve', '{"base": 100, "multiplier": 1.5}', 'Experience points required per level'),
 ('combo_multiplier', '{"base": 0.1, "max": 2.0}', 'Combo bonus multiplier settings'),
 ('max_daily_quests', '{"count": 5}', 'Maximum daily quests per user');
+
+-- Function to auto-create user profile when auth user is created
+CREATE OR REPLACE FUNCTION public.handle_new_user()
+RETURNS TRIGGER AS $$
+BEGIN
+  -- Insert user profile
+  INSERT INTO public.users (id, email, username, created_at)
+  VALUES (
+    NEW.id,
+    NEW.email,
+    COALESCE(NEW.raw_user_meta_data->>'username', 'User' || SUBSTRING(NEW.id::text, 1, 8)),
+    NOW()
+  );
+  
+  -- Insert user stats
+  INSERT INTO public.stats (user_id, strength, discipline, intelligence, vitality, focus, skill, total_points, level, phase, level_progress, last_updated)
+  VALUES (
+    NEW.id,
+    0, 0, 0, 0, 0, 0, 0, 1, 'infant', 0.0, NOW()
+  );
+  
+  -- Insert user streaks
+  INSERT INTO public.streaks (user_id, current_streak, best_streak, last_active)
+  VALUES (
+    NEW.id,
+    0, 0, CURRENT_DATE
+  );
+  
+  RETURN NEW;
+END;
+$$ LANGUAGE plpgsql SECURITY DEFINER;
+
+-- Trigger on auth.users table
+CREATE TRIGGER on_auth_user_created
+  AFTER INSERT ON auth.users
+  FOR EACH ROW
+  EXECUTE FUNCTION public.handle_new_user();
