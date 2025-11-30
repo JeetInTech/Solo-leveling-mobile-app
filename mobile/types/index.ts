@@ -30,7 +30,7 @@ export interface Stats {
   skill: number
   total_points: number
   level: number
-  phase: string
+  phase: 'bronze' | 'silver' | 'gold' | 'monarch' | 'demigod' | 'god' | string
   level_progress: number
   last_updated: string
 }
@@ -85,4 +85,71 @@ export interface PhaseDefinition {
   passive_bonuses: any
   display_order: number
   description?: string
+}
+
+// AI System Types
+export interface AIPersonality {
+  user_id: string
+  personality_type: 'shadow_monarch' | 'system_voice' | 'mentor_igris'
+  personality_data: any
+  adaptation_level: number
+  relationship_depth: string
+  voice_settings: {
+    voice_type: string
+    speech_rate: number
+    pitch: number
+  }
+}
+
+export interface ShadowMascot {
+  id: string
+  user_id: string
+  mascot_type: 'igris' | 'iron' | 'tank' | 'beru' | 'bellion'
+  name: string
+  level: number
+  experience_points: number
+  personality_traits: any
+  abilities: string[]
+  appearance_config: any
+  mood_state: 'happy' | 'proud' | 'neutral' | 'concerned' | 'excited'
+  last_interaction: string
+  is_active: boolean
+}
+
+export interface VoiceResponse {
+  text: string
+  audio_cues: string[]
+  actions: string[]
+  intent: string
+  confidence: number
+  response_time_ms: number
+  mascot_reaction?: {
+    visible: boolean
+    mascot_id?: string
+    animation?: string
+    duration_ms?: number
+  }
+}
+
+export interface UserOnboarding {
+  user_id: string
+  full_name?: string
+  age_range?: string
+  fitness_level?: 'beginner' | 'intermediate' | 'advanced'
+  primary_goals: string[]
+  motivation_style?: 'challenging' | 'supportive' | 'systematic' | 'gamified'
+  preferred_communication?: 'formal' | 'casual' | 'anime_style'
+  solo_leveling_knowledge?: 'none' | 'basic' | 'fan' | 'expert'
+  onboarding_completed_at?: string
+}
+
+export interface QuestResetSchedule {
+  id: string
+  user_id: string
+  reset_type: 'daily' | 'weekly' | 'monthly' | 'yearly'
+  reset_time: string
+  timezone: string
+  auto_generate_quests: boolean
+  next_reset: string
+  is_active: boolean
 }

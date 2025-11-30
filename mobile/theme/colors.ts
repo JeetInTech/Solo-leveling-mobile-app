@@ -4,6 +4,7 @@ export const COLORS = {
   backgroundDark: '#0a0a0f',
   backgroundBlue: '#0f1626',
   cardBackground: 'rgba(15, 22, 60, 0.6)',
+  cardDark: 'rgba(15, 22, 60, 0.8)',
   glassBackground: 'rgba(74, 144, 226, 0.08)',
   modalBackground: 'rgba(10, 10, 30, 0.95)',
   
@@ -30,7 +31,7 @@ export const COLORS = {
   textGold: '#fbbf24',
   textGreen: '#10b981',
   textRed: '#ef4444',
-  
+
   // Status
   danger: '#ef4444',
   dangerGlow: '#dc2626',
@@ -38,6 +39,12 @@ export const COLORS = {
   successGlow: '#059669',
   warning: '#f59e0b',
   warningGlow: '#d97706',
+  error: '#ef4444',
+
+  // Common Colors
+  red: '#ef4444',
+  orange: '#f97316',
+  green: '#22c55e',
   
   // Gradients
   gradientStart: '#0f1626',

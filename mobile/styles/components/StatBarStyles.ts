@@ -3,7 +3,7 @@ import { COLORS, SPACING, RADIUS, TYPOGRAPHY } from '../../theme'
 
 export const styles = StyleSheet.create({
   container: {
-    marginBottom: SPACING.md,
+    marginBottom: SPACING.lg,
   },
   labelContainer: {
     flexDirection: 'row',
@@ -12,24 +12,24 @@ export const styles = StyleSheet.create({
     marginBottom: SPACING.xs,
   },
   label: {
-    fontSize: TYPOGRAPHY.sm,
-    fontWeight: TYPOGRAPHY.semibold,
+    fontSize: TYPOGRAPHY.md,
+    fontWeight: TYPOGRAPHY.bold,
     color: COLORS.textWhite,
     textTransform: 'uppercase',
-    letterSpacing: 1,
+    letterSpacing: 1.5,
   },
   value: {
-    fontSize: TYPOGRAPHY.lg,
+    fontSize: TYPOGRAPHY.xl,
     fontWeight: TYPOGRAPHY.bold,
     color: COLORS.primaryGlow,
   },
   barBackground: {
-    height: 12,
+    height: 24,
     backgroundColor: 'rgba(255,255,255,0.1)',
     borderRadius: RADIUS.full,
     overflow: 'hidden',
-    borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.2)',
+    borderWidth: 2,
+    borderColor: 'rgba(255,255,255,0.3)',
   },
   barFill: {
     height: '100%',
@@ -41,8 +41,8 @@ export const styles = StyleSheet.create({
   glowBar: {
     shadowColor: COLORS.primaryGlow,
     shadowOffset: { width: 0, height: 0 },
-    shadowOpacity: 0.8,
-    shadowRadius: 8,
-    elevation: 5,
+    shadowOpacity: 1,
+    shadowRadius: 12,
+    elevation: 8,
   },
 })

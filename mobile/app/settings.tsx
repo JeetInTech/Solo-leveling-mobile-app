@@ -1,8 +1,9 @@
 import React, { useState } from 'react'
-import { View, Text, ScrollView, TouchableOpacity, Switch, Alert } from 'react-native'
+import { View, Text, ScrollView, TouchableOpacity, Switch, Alert, StyleSheet } from 'react-native'
 import { router } from 'expo-router'
+import { LinearGradient } from 'expo-linear-gradient'
 import { useAuth } from '../contexts/AuthContext'
-import { styles } from '../styles/screens/SettingsScreenStyles'
+import { BottomNav } from '../components'
 import { COLORS, ICONS } from '../theme'
 
 export default function SettingsScreen() {
@@ -30,94 +31,245 @@ export default function SettingsScreen() {
   }
 
   return (
-    <View style={styles.container}>
-      <ScrollView style={styles.scrollContent}>
+    <LinearGradient colors={[COLORS.background, COLORS.backgroundDark]} style={styles.container}>
+      <ScrollView style={styles.scrollContent} contentContainerStyle={{ paddingBottom: 100 }}>
+        {/* Header */}
         <View style={styles.header}>
           <TouchableOpacity onPress={() => router.back()}>
-            <Text style={{ color: COLORS.primaryGlow, fontSize: 24 }}>{ICONS.back}</Text>
+            <Text style={styles.backButton}>{ICONS.back}</Text>
           </TouchableOpacity>
-          <Text style={styles.title}>Settings</Text>
+          <Text style={styles.title}>⚙ SETTINGS ⚙</Text>
           <View style={{ width: 24 }} />
         </View>
 
+        {/* Notifications Section */}
         <View style={styles.section}>
-          <Text style={styles.sectionTitle}>Notifications</Text>
-          <View style={styles.settingItem}>
-            <View style={styles.settingLeft}>
-              <Text style={styles.settingLabel}>Push Notifications</Text>
-              <Text style={styles.settingDescription}>
-                Get notified about quests and achievements
-              </Text>
-            </View>
-            <View style={styles.settingRight}>
+          <Text style={styles.sectionTitle}>◈ NOTIFICATIONS ◈</Text>
+          <View style={styles.settingCard}>
+            <View style={styles.settingItem}>
+              <View style={styles.settingLeft}>
+                <Text style={styles.settingLabel}>Push Notifications</Text>
+                <Text style={styles.settingDescription}>
+                  Get notified about quests and achievements
+                </Text>
+              </View>
               <Switch
                 value={notificationsEnabled}
                 onValueChange={setNotificationsEnabled}
-                trackColor={{ false: COLORS.textDim, true: COLORS.primaryGlow }}
+                trackColor={{ false: COLORS.cardDark, true: COLORS.electricBlue }}
+                thumbColor={notificationsEnabled ? COLORS.textWhite : COLORS.textDim}
               />
             </View>
           </View>
         </View>
 
+        {/* Sensor Permissions Section */}
         <View style={styles.section}>
-          <Text style={styles.sectionTitle}>Sensor Permissions</Text>
-          <View style={styles.settingItem}>
-            <View style={styles.settingLeft}>
-              <Text style={styles.settingLabel}>Step Tracking</Text>
-              <Text style={styles.settingDescription}>
-                Track your daily steps for fitness quests
-              </Text>
-            </View>
-            <View style={styles.settingRight}>
+          <Text style={styles.sectionTitle}>◈ SENSOR PERMISSIONS ◈</Text>
+          <View style={styles.settingCard}>
+            <View style={styles.settingItem}>
+              <View style={styles.settingLeft}>
+                <Text style={styles.settingLabel}>Step Tracking</Text>
+                <Text style={styles.settingDescription}>
+                  Track your daily steps for fitness quests
+                </Text>
+              </View>
               <Switch
                 value={stepsEnabled}
                 onValueChange={setStepsEnabled}
-                trackColor={{ false: COLORS.textDim, true: COLORS.primaryGlow }}
+                trackColor={{ false: COLORS.cardDark, true: COLORS.electricBlue }}
+                thumbColor={stepsEnabled ? COLORS.textWhite : COLORS.textDim}
               />
             </View>
-          </View>
 
-          <View style={styles.settingItem}>
-            <View style={styles.settingLeft}>
-              <Text style={styles.settingLabel}>Sleep Tracking</Text>
-              <Text style={styles.settingDescription}>
-                Monitor sleep patterns for wellness
-              </Text>
-            </View>
-            <View style={styles.settingRight}>
+            <View style={styles.settingDivider} />
+
+            <View style={styles.settingItem}>
+              <View style={styles.settingLeft}>
+                <Text style={styles.settingLabel}>Sleep Tracking</Text>
+                <Text style={styles.settingDescription}>
+                  Monitor sleep patterns for wellness
+                </Text>
+              </View>
               <Switch
                 value={sleepEnabled}
                 onValueChange={setSleepEnabled}
-                trackColor={{ false: COLORS.textDim, true: COLORS.primaryGlow }}
+                trackColor={{ false: COLORS.cardDark, true: COLORS.electricBlue }}
+                thumbColor={sleepEnabled ? COLORS.textWhite : COLORS.textDim}
               />
             </View>
           </View>
         </View>
 
+        {/* Account Section */}
         <View style={styles.section}>
-          <Text style={styles.sectionTitle}>Account</Text>
-          <TouchableOpacity style={styles.button}>
-            <Text style={styles.buttonText}>Edit Profile</Text>
+          <Text style={styles.sectionTitle}>◈ ACCOUNT ◈</Text>
+          
+          <TouchableOpacity
+            style={styles.button}
+            onPress={() => router.push('/profile')}
+          >
+            <LinearGradient
+              colors={[COLORS.cardDark, COLORS.backgroundDark]}
+              style={styles.buttonGradient}
+            >
+              <Text style={styles.buttonText}>{ICONS.user} VIEW PROFILE</Text>
+              <Text style={styles.buttonIcon}>▶</Text>
+            </LinearGradient>
           </TouchableOpacity>
 
           <TouchableOpacity style={styles.button}>
-            <Text style={styles.buttonText}>Privacy Settings</Text>
+            <LinearGradient
+              colors={[COLORS.cardDark, COLORS.backgroundDark]}
+              style={styles.buttonGradient}
+            >
+              <Text style={styles.buttonText}>{ICONS.shield} PRIVACY SETTINGS</Text>
+              <Text style={styles.buttonIcon}>▶</Text>
+            </LinearGradient>
           </TouchableOpacity>
 
           <TouchableOpacity style={styles.button}>
-            <Text style={styles.buttonText}>Export Data</Text>
+            <LinearGradient
+              colors={[COLORS.cardDark, COLORS.backgroundDark]}
+              style={styles.buttonGradient}
+            >
+              <Text style={styles.buttonText}>{ICONS.download} EXPORT DATA</Text>
+              <Text style={styles.buttonIcon}>▶</Text>
+            </LinearGradient>
           </TouchableOpacity>
 
           <TouchableOpacity
             style={[styles.button, styles.dangerButton]}
             onPress={handleSignOut}
           >
-            <Text style={[styles.buttonText, styles.dangerButtonText]}>Sign Out</Text>
+            <LinearGradient
+              colors={['rgba(239, 68, 68, 0.2)', 'rgba(220, 38, 38, 0.1)']}
+              style={styles.buttonGradient}
+            >
+              <Text style={[styles.buttonText, styles.dangerButtonText]}>SIGN OUT</Text>
+              <Text style={[styles.buttonIcon, styles.dangerButtonText]}>▶</Text>
+            </LinearGradient>
           </TouchableOpacity>
         </View>
 
-        <Text style={styles.versionText}>Version 1.0.0</Text>
+        <Text style={styles.versionText}>Version 1.0.0 • Solo Leveling System</Text>
       </ScrollView>
-    </View>
+
+      {/* Navigation */}
+      <BottomNav />
+    </LinearGradient>
   )
 }
+
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+  },
+  scrollContent: {
+    flex: 1,
+  },
+  header: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    paddingHorizontal: 20,
+    paddingTop: 60,
+    paddingBottom: 20,
+  },
+  backButton: {
+    fontSize: 24,
+    color: COLORS.electricBlue,
+  },
+  title: {
+    fontSize: 20,
+    fontWeight: '700',
+    color: COLORS.electricBlue,
+    textShadowColor: COLORS.electricBlue,
+    textShadowOffset: { width: 0, height: 0 },
+    textShadowRadius: 10,
+    letterSpacing: 2,
+  },
+  section: {
+    marginBottom: 30,
+    paddingHorizontal: 20,
+  },
+  sectionTitle: {
+    fontSize: 14,
+    fontWeight: '700',
+    color: COLORS.electricBlue,
+    marginBottom: 15,
+    letterSpacing: 2,
+  },
+  settingCard: {
+    backgroundColor: COLORS.cardDark,
+    borderRadius: 12,
+    borderWidth: 1,
+    borderColor: COLORS.electricBlue,
+    overflow: 'hidden',
+  },
+  settingItem: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    padding: 16,
+  },
+  settingDivider: {
+    height: 1,
+    backgroundColor: COLORS.electricBlue,
+    opacity: 0.2,
+    marginHorizontal: 16,
+  },
+  settingLeft: {
+    flex: 1,
+    marginRight: 16,
+  },
+  settingLabel: {
+    fontSize: 15,
+    fontWeight: '600',
+    color: COLORS.textWhite,
+    marginBottom: 4,
+  },
+  settingDescription: {
+    fontSize: 12,
+    color: COLORS.textDim,
+    lineHeight: 16,
+  },
+  button: {
+    marginBottom: 12,
+    borderRadius: 12,
+    overflow: 'hidden',
+    borderWidth: 1,
+    borderColor: COLORS.electricBlue,
+  },
+  buttonGradient: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    paddingVertical: 16,
+    paddingHorizontal: 20,
+  },
+  buttonText: {
+    fontSize: 14,
+    fontWeight: '600',
+    color: COLORS.textWhite,
+    letterSpacing: 1,
+  },
+  buttonIcon: {
+    fontSize: 16,
+    color: COLORS.electricBlue,
+  },
+  dangerButton: {
+    marginTop: 10,
+    borderColor: COLORS.red,
+  },
+  dangerButtonText: {
+    color: COLORS.red,
+  },
+  versionText: {
+    fontSize: 12,
+    color: COLORS.textDim,
+    textAlign: 'center',
+    marginTop: 10,
+    marginBottom: 20,
+  },
+})

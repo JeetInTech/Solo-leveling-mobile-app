@@ -1,10 +1,12 @@
 import React, { useState, useEffect } from 'react'
-import { View, Text, ScrollView, TouchableOpacity, ActivityIndicator, Animated, StyleSheet, Dimensions } from 'react-native'
+import { View, Text, ScrollView, TouchableOpacity, ActivityIndicator, Animated, StyleSheet, Dimensions, Alert } from 'react-native'
 import { LinearGradient } from 'expo-linear-gradient'
 import { router } from 'expo-router'
+import AsyncStorage from '@react-native-async-storage/async-storage'
 import api from '../lib/api'
-import { Stats, Quest } from '../types'
-import { AnimatedAIFace, StatBar, QuestCard, PhaseBadge, GlowButton, SystemNotification, LevelUpNotification } from '../components'
+import { shadowMascots } from '../lib/aiService'
+import { Stats, Quest, ShadowMascot } from '../types'
+import { AnimatedAIFace, StatBar, QuestCard, PhaseBadge, GlowButton, SystemNotification, LevelUpNotification, BottomNav, ShadowMascotDisplay } from '../components'
 import { COLORS, ICONS } from '../theme'
 
 const { width } = Dimensions.get('window')
@@ -12,10 +14,13 @@ const { width } = Dimensions.get('window')
 export default function HomeScreen() {
   const [stats, setStats] = useState<Stats | null>(null)
   const [quests, setQuests] = useState<Quest[]>([])
+  const [mascot, setMascot] = useState<ShadowMascot | null>(null)
+  const [mascotMessage, setMascotMessage] = useState<string | null>(null)
   const [loading, setLoading] = useState(true)
   const [showWelcome, setShowWelcome] = useState(false)
   const [showLevelUp, setShowLevelUp] = useState(false)
   const [newLevel, setNewLevel] = useState(1)
+  const [completingQuest, setCompletingQuest] = useState<string | null>(null)
   const fadeAnim = React.useRef(new Animated.Value(0)).current
 
   useEffect(() => {
@@ -42,15 +47,31 @@ export default function HomeScreen() {
       setStats(statsRes.data)
       setQuests(questsRes.data)
       
+      // Load mascot data
+      try {
+        const activeMascot = await shadowMascots.getActiveMascot()
+        setMascot(activeMascot)
+        if (activeMascot) {
+          const message = await shadowMascots.getDailyMessage()
+          setMascotMessage(message)
+        }
+      } catch (e) {
+        // Mascot features not available yet
+      }
+      
       // Check for level up
       if (prevLevel && statsRes.data.level > prevLevel) {
         setNewLevel(statsRes.data.level)
         setShowLevelUp(true)
       }
       
-      // Show welcome on first load
+      // Show welcome alarm only once (first time user opens app)
       if (!stats) {
-        setTimeout(() => setShowWelcome(true), 1000)
+        const hasSeenWelcome = await AsyncStorage.getItem('hasSeenWelcome')
+        if (!hasSeenWelcome) {
+          setTimeout(() => setShowWelcome(true), 1000)
+          await AsyncStorage.setItem('hasSeenWelcome', 'true')
+        }
       }
     } catch (error) {
       console.error('Failed to load data:', error)
@@ -65,6 +86,37 @@ export default function HomeScreen() {
       loadData()
     } catch (error) {
       console.error('Failed to generate quests:', error)
+    }
+  }
+
+  const handleStartQuest = async (questId: string) => {
+    try {
+      await api.post(`/quests/${questId}/start`)
+      loadData()
+    } catch (error) {
+      console.error('Failed to start quest:', error)
+      Alert.alert('Error', 'Failed to start quest')
+    }
+  }
+
+  const handleCompleteQuest = async (questId: string) => {
+    setCompletingQuest(questId)
+    try {
+      const response = await api.post(`/quests/${questId}/complete`, {
+        complete_time: new Date().toISOString(),
+        behavior_answers: {},
+        sensors_snapshot: {}
+      })
+      Alert.alert(
+        'Quest Completed! ✓',
+        `You earned ${response.data.points_awarded} points!`
+      )
+      loadData()
+    } catch (error) {
+      console.error('Failed to complete quest:', error)
+      Alert.alert('Error', 'Failed to complete quest')
+    } finally {
+      setCompletingQuest(null)
     }
   }
 
@@ -100,6 +152,25 @@ export default function HomeScreen() {
           {/* AI Avatar */}
           <Animated.View style={[styles.avatarSection, { opacity: fadeAnim }]}>
             <AnimatedAIFace size={180} />
+            
+            {/* Shadow Mascot */}
+            {mascot && (
+              <View style={styles.mascotContainer}>
+                <ShadowMascotDisplay 
+                  mascot={mascot} 
+                  size="small"
+                  showName={true}
+                  showLevel={true}
+                />
+                {mascotMessage && (
+                  <View style={styles.mascotBubble}>
+                    <Text style={styles.mascotMessage} numberOfLines={2}>
+                      {mascotMessage}
+                    </Text>
+                  </View>
+                )}
+              </View>
+            )}
           </Animated.View>
 
           {/* Stats Card */}
@@ -115,7 +186,7 @@ export default function HomeScreen() {
                 </View>
                 
                 <View style={styles.phaseContainer}>
-                  <PhaseBadge phase={stats.phase as any} />
+                  <PhaseBadge phase={stats.phase as 'bronze' | 'silver' | 'gold' | 'monarch' | 'demigod' | 'god'} />
                 </View>
 
                 <View style={styles.progressBarContainer}>
@@ -137,6 +208,12 @@ export default function HomeScreen() {
           {/* Quests Section */}
           <View style={styles.sectionHeader}>
             <Text style={styles.sectionTitle}>{ICONS.quest} DAILY QUESTS</Text>
+            <TouchableOpacity
+              style={styles.addQuestButton}
+              onPress={() => router.push('/create-quest')}
+            >
+              <Text style={styles.addQuestIcon}>+</Text>
+            </TouchableOpacity>
           </View>
 
           {quests.length === 0 ? (
@@ -166,6 +243,9 @@ export default function HomeScreen() {
                   key={quest.id}
                   quest={quest}
                   onPress={() => router.push(`/quest/${quest.id}`)}
+                  onStart={handleStartQuest}
+                  onComplete={handleCompleteQuest}
+                  completing={completingQuest === quest.id}
                 />
               ))}
             </View>
@@ -173,42 +253,7 @@ export default function HomeScreen() {
         </ScrollView>
 
         {/* Navigation Bar */}
-        <LinearGradient
-          colors={['rgba(15, 22, 60, 0.95)', 'rgba(10, 10, 30, 0.98)']}
-          style={styles.navBar}
-        >
-          <TouchableOpacity
-            style={styles.navItem}
-            onPress={() => router.push('/home')}
-          >
-            <Text style={[styles.navIcon, styles.navIconActive]}>{ICONS.home}</Text>
-            <Text style={[styles.navText, styles.navTextActive]}>Home</Text>
-          </TouchableOpacity>
-
-          <TouchableOpacity
-            style={styles.navItem}
-            onPress={() => router.push('/stats')}
-          >
-            <Text style={styles.navIcon}>{ICONS.stats}</Text>
-            <Text style={styles.navText}>Stats</Text>
-          </TouchableOpacity>
-
-          <TouchableOpacity
-            style={styles.navItem}
-            onPress={() => router.push('/leaderboard')}
-          >
-            <Text style={styles.navIcon}>{ICONS.leaderboard}</Text>
-            <Text style={styles.navText}>Ranks</Text>
-          </TouchableOpacity>
-
-          <TouchableOpacity
-            style={styles.navItem}
-            onPress={() => router.push('/achievements')}
-          >
-            <Text style={styles.navIcon}>{ICONS.achievements}</Text>
-            <Text style={styles.navText}>Badges</Text>
-          </TouchableOpacity>
-        </LinearGradient>
+        <BottomNav />
       </LinearGradient>
 
       {/* System Notifications */}
@@ -283,6 +328,26 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     marginVertical: 30,
   },
+  mascotContainer: {
+    position: 'absolute',
+    bottom: -10,
+    right: 20,
+    alignItems: 'center',
+  },
+  mascotBubble: {
+    backgroundColor: 'rgba(74, 144, 226, 0.2)',
+    borderRadius: 12,
+    padding: 8,
+    marginTop: 8,
+    maxWidth: 150,
+    borderWidth: 1,
+    borderColor: COLORS.electricBlue,
+  },
+  mascotMessage: {
+    color: COLORS.textLight,
+    fontSize: 10,
+    textAlign: 'center',
+  },
   statsCard: {
     marginHorizontal: 20,
     marginBottom: 30,
@@ -333,6 +398,9 @@ const styles = StyleSheet.create({
     letterSpacing: 1,
   },
   sectionHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
     paddingHorizontal: 20,
     marginBottom: 15,
   },
@@ -341,6 +409,27 @@ const styles = StyleSheet.create({
     fontWeight: 'bold',
     color: COLORS.textWhite,
     letterSpacing: 2,
+  },
+  addQuestButton: {
+    width: 36,
+    height: 36,
+    borderRadius: 18,
+    backgroundColor: COLORS.violetPurple,
+    borderWidth: 1,
+    borderColor: COLORS.purpleGlow,
+    justifyContent: 'center',
+    alignItems: 'center',
+    shadowColor: COLORS.purpleGlow,
+    shadowOffset: { width: 0, height: 0 },
+    shadowOpacity: 0.6,
+    shadowRadius: 8,
+    elevation: 5,
+  },
+  addQuestIcon: {
+    fontSize: 24,
+    color: COLORS.textWhite,
+    fontWeight: 'bold',
+    lineHeight: 24,
   },
   emptyState: {
     paddingHorizontal: 20,
@@ -376,41 +465,5 @@ const styles = StyleSheet.create({
   questsList: {
     paddingHorizontal: 20,
     paddingBottom: 100,
-  },
-  navBar: {
-    position: 'absolute',
-    bottom: 0,
-    left: 0,
-    right: 0,
-    flexDirection: 'row',
-    paddingHorizontal: 10,
-    paddingVertical: 12,
-    paddingBottom: 20,
-    borderTopWidth: 1,
-    borderTopColor: COLORS.electricBlue,
-  },
-  navItem: {
-    flex: 1,
-    alignItems: 'center',
-    paddingVertical: 8,
-  },
-  navIcon: {
-    fontSize: 24,
-    color: COLORS.textDim,
-    marginBottom: 4,
-  },
-  navIconActive: {
-    color: COLORS.electricBlue,
-    textShadowColor: COLORS.electricBlue,
-    textShadowOffset: { width: 0, height: 0 },
-    textShadowRadius: 10,
-  },
-  navText: {
-    fontSize: 11,
-    color: COLORS.textDim,
-    fontWeight: '600',
-  },
-  navTextActive: {
-    color: COLORS.electricBlue,
   },
 })

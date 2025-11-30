@@ -23,21 +23,27 @@ class LevelingService:
     
     @staticmethod
     def calculate_points_for_level(level: int, config: Dict[str, Any]) -> int:
-        tiers = config.get("tier_thresholds", {})
-        
-        if level <= tiers.get("tier1", {}).get("max_level", 20):
-            base = tiers.get("tier1", {}).get("base", 10)
-            return base
-        elif level <= tiers.get("tier2", {}).get("max_level", 40):
-            base = tiers.get("tier2", {}).get("base", 20)
-            return base
-        elif level <= tiers.get("tier3", {}).get("max_level", 60):
-            base = tiers.get("tier3", {}).get("base", 30)
-            return base
+        """Calculate points required for a given level with proper scaling"""
+        # Significantly increased point requirements for better progression
+        if level <= 5:
+            return 50 + (level * 10)  # 50-100 points for early levels
+        elif level <= 10:
+            return 100 + ((level - 5) * 20)  # 100-200 points
+        elif level <= 20:
+            return 200 + ((level - 10) * 30)  # 200-500 points
+        elif level <= 30:
+            return 500 + ((level - 20) * 50)  # 500-1000 points
+        elif level <= 50:
+            return 1000 + ((level - 30) * 75)  # 1000-2500 points
+        elif level <= 75:
+            return 2500 + ((level - 50) * 100)  # 2500-5000 points
+        elif level <= 100:
+            return 5000 + ((level - 75) * 150)  # 5000-8750 points
         else:
-            base = tiers.get("tier4", {}).get("base", 50)
-            growth = config.get("growth_factor", 1.05)
-            return math.floor(base * (growth ** (level - 61)))
+            # Exponential growth for high levels
+            base = 8750
+            growth_factor = 1.08
+            return math.floor(base * (growth_factor ** (level - 100)))
     
     @staticmethod
     async def calculate_level_from_points(total_points: int) -> tuple[int, float]:

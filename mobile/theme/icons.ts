@@ -73,6 +73,7 @@ export const ICONS = {
   arrowLeft: '←',
   arrowRight: '→',
   arrowUpRight: '↗',
+  download: '⬇',
   
   // Combat & Battle
   attack: '⚔',
@@ -93,5 +94,61 @@ export const ICONS = {
   alert: '⚠',
   error: '✕',
   success: '✓',
+}
+
+// Achievement Badge Icons Mapping
+export const ACHIEVEMENT_ICONS: { [key: string]: string } = {
+  perfect_day: '✦',
+  first_quest: '⚔',
+  level_5: '▲',
+  level_10: '◈',
+  level_25: '♛',
+  level_50: '♕',
+  level_100: '◇',
+  streak_7: '✹',
+  streak_30: '★',
+  streak_100: '♛',
+  speed_demon: '⟳',
+  night_owl: '◷',
+  early_bird: '☀',
+  warrior: '⚔',
+  mage: '✦',
+  defender: '◈',
+  combo_master: '✹',
+  perfect_week: '♕',
+  phase_up: '▲',
+  monarch: '♛',
+  shadow: '◉',
+  hunter: '◎',
+  solo: '★',
+  legendary: '◇',
+}
+
+// Achievement Display Names
+export const ACHIEVEMENT_NAMES: { [key: string]: string } = {
+  perfect_day: 'Perfect Day',
+  first_quest: 'First Quest',
+  level_5: 'Level 5',
+  level_10: 'Level 10',
+  level_25: 'Level 25',
+  level_50: 'Level 50',
+  level_100: 'Level 100',
+  streak_7: '7 Day Streak',
+  streak_30: '30 Day Streak',
+  streak_100: '100 Day Streak',
+  speed_demon: 'Speed Demon',
+  night_owl: 'Night Owl',
+  early_bird: 'Early Bird',
+  warrior: 'Warrior',
+  mage: 'Mage',
+  defender: 'Defender',
+  combo_master: 'Combo Master',
+  perfect_week: 'Perfect Week',
+  phase_up: 'Phase Up',
+  monarch: 'Monarch',
+  shadow: 'Shadow',
+  hunter: 'Hunter',
+  solo: 'Solo Player',
+  legendary: 'Legendary',
 }
 

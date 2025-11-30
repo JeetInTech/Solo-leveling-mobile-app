@@ -18,21 +18,25 @@ export function OrnateFrame({
   accentColor = COLORS.frameGold,
   thickness = 2,
 }: OrnateFrameProps) {
-  const cornerSize = 40
+  const cornerSize = 60
+  
+  // Ensure width and height are valid numbers
+  const validWidth = Math.max(width || 100, 100)
+  const validHeight = Math.max(height || 100, 100)
 
   return (
     <Svg
-      width={width}
-      height={height}
+      width={validWidth}
+      height={validHeight}
       style={StyleSheet.absoluteFill}
-      viewBox={`0 0 ${width} ${height}`}
+      viewBox={`0 0 ${validWidth} ${validHeight}`}
     >
       {/* Main border rectangle */}
       <Rect
         x={thickness}
         y={thickness}
-        width={width - thickness * 2}
-        height={height - thickness * 2}
+        width={validWidth - thickness * 2}
+        height={validHeight - thickness * 2}
         stroke={borderColor}
         strokeWidth={thickness}
         fill="none"
@@ -44,26 +48,26 @@ export function OrnateFrame({
         <Path
           d={`M ${cornerSize} ${thickness} L ${thickness} ${thickness} L ${thickness} ${cornerSize}`}
           stroke={accentColor}
-          strokeWidth={thickness + 1}
+          strokeWidth={thickness + 2}
           fill="none"
         />
         <Circle
           cx={cornerSize}
           cy={thickness}
-          r={3}
+          r={5}
           fill={accentColor}
         />
         <Circle
           cx={thickness}
           cy={cornerSize}
-          r={3}
+          r={5}
           fill={accentColor}
         />
         {/* Decorative curves */}
         <Path
           d={`M ${thickness + 10} ${thickness + 10} Q ${thickness + 5} ${thickness + 5} ${thickness + 15} ${thickness + 5}`}
           stroke={borderColor}
-          strokeWidth={1}
+          strokeWidth={1.5}
           fill="none"
         />
       </G>
@@ -71,27 +75,27 @@ export function OrnateFrame({
       {/* Top-right corner ornament */}
       <G opacity="0.9">
         <Path
-          d={`M ${width - cornerSize} ${thickness} L ${width - thickness} ${thickness} L ${width - thickness} ${cornerSize}`}
+          d={`M ${validWidth - cornerSize} ${thickness} L ${validWidth - thickness} ${thickness} L ${validWidth - thickness} ${cornerSize}`}
           stroke={accentColor}
-          strokeWidth={thickness + 1}
+          strokeWidth={thickness + 2}
           fill="none"
         />
         <Circle
-          cx={width - cornerSize}
+          cx={validWidth - cornerSize}
           cy={thickness}
-          r={3}
+          r={5}
           fill={accentColor}
         />
         <Circle
-          cx={width - thickness}
+          cx={validWidth - thickness}
           cy={cornerSize}
-          r={3}
+          r={5}
           fill={accentColor}
         />
         <Path
-          d={`M ${width - thickness - 10} ${thickness + 10} Q ${width - thickness - 5} ${thickness + 5} ${width - thickness - 15} ${thickness + 5}`}
+          d={`M ${validWidth - thickness - 10} ${thickness + 10} Q ${validWidth - thickness - 5} ${thickness + 5} ${validWidth - thickness - 15} ${thickness + 5}`}
           stroke={borderColor}
-          strokeWidth={1}
+          strokeWidth={1.5}
           fill="none"
         />
       </G>
@@ -99,27 +103,27 @@ export function OrnateFrame({
       {/* Bottom-left corner ornament */}
       <G opacity="0.9">
         <Path
-          d={`M ${cornerSize} ${height - thickness} L ${thickness} ${height - thickness} L ${thickness} ${height - cornerSize}`}
+          d={`M ${cornerSize} ${validHeight - thickness} L ${thickness} ${validHeight - thickness} L ${thickness} ${validHeight - cornerSize}`}
           stroke={accentColor}
-          strokeWidth={thickness + 1}
+          strokeWidth={thickness + 2}
           fill="none"
         />
         <Circle
           cx={cornerSize}
-          cy={height - thickness}
-          r={3}
+          cy={validHeight - thickness}
+          r={5}
           fill={accentColor}
         />
         <Circle
           cx={thickness}
-          cy={height - cornerSize}
-          r={3}
+          cy={validHeight - cornerSize}
+          r={5}
           fill={accentColor}
         />
         <Path
-          d={`M ${thickness + 10} ${height - thickness - 10} Q ${thickness + 5} ${height - thickness - 5} ${thickness + 15} ${height - thickness - 5}`}
+          d={`M ${thickness + 10} ${validHeight - thickness - 10} Q ${thickness + 5} ${validHeight - thickness - 5} ${thickness + 15} ${validHeight - thickness - 5}`}
           stroke={borderColor}
-          strokeWidth={1}
+          strokeWidth={1.5}
           fill="none"
         />
       </G>
@@ -127,59 +131,59 @@ export function OrnateFrame({
       {/* Bottom-right corner ornament */}
       <G opacity="0.9">
         <Path
-          d={`M ${width - cornerSize} ${height - thickness} L ${width - thickness} ${height - thickness} L ${width - thickness} ${height - cornerSize}`}
+          d={`M ${validWidth - cornerSize} ${validHeight - thickness} L ${validWidth - thickness} ${validHeight - thickness} L ${validWidth - thickness} ${validHeight - cornerSize}`}
           stroke={accentColor}
-          strokeWidth={thickness + 1}
+          strokeWidth={thickness + 2}
           fill="none"
         />
         <Circle
-          cx={width - cornerSize}
-          cy={height - thickness}
-          r={3}
+          cx={validWidth - cornerSize}
+          cy={validHeight - thickness}
+          r={5}
           fill={accentColor}
         />
         <Circle
-          cx={width - thickness}
-          cy={height - cornerSize}
-          r={3}
+          cx={validWidth - thickness}
+          cy={validHeight - cornerSize}
+          r={5}
           fill={accentColor}
         />
         <Path
-          d={`M ${width - thickness - 10} ${height - thickness - 10} Q ${width - thickness - 5} ${height - thickness - 5} ${width - thickness - 15} ${height - thickness - 5}`}
+          d={`M ${validWidth - thickness - 10} ${validHeight - thickness - 10} Q ${validWidth - thickness - 5} ${validHeight - thickness - 5} ${validWidth - thickness - 15} ${validHeight - thickness - 5}`}
           stroke={borderColor}
-          strokeWidth={1}
+          strokeWidth={1.5}
           fill="none"
         />
       </G>
 
       {/* Top center ornament */}
       <Path
-        d={`M ${width / 2 - 30} ${thickness} Q ${width / 2} ${thickness - 5} ${width / 2 + 30} ${thickness}`}
+        d={`M ${validWidth / 2 - 30} ${thickness} Q ${validWidth / 2} ${thickness - 5} ${validWidth / 2 + 30} ${thickness}`}
         stroke={borderColor}
-        strokeWidth={1.5}
+        strokeWidth={2}
         fill="none"
         opacity="0.8"
       />
       <Circle
-        cx={width / 2}
+        cx={validWidth / 2}
         cy={thickness}
-        r={4}
+        r={6}
         fill={accentColor}
         opacity="0.9"
       />
 
       {/* Bottom center ornament */}
       <Path
-        d={`M ${width / 2 - 30} ${height - thickness} Q ${width / 2} ${height - thickness + 5} ${width / 2 + 30} ${height - thickness}`}
+        d={`M ${validWidth / 2 - 30} ${validHeight - thickness} Q ${validWidth / 2} ${validHeight - thickness + 5} ${validWidth / 2 + 30} ${validHeight - thickness}`}
         stroke={borderColor}
-        strokeWidth={1.5}
+        strokeWidth={2}
         fill="none"
         opacity="0.8"
       />
       <Circle
-        cx={width / 2}
-        cy={height - thickness}
-        r={4}
+        cx={validWidth / 2}
+        cy={validHeight - thickness}
+        r={6}
         fill={accentColor}
         opacity="0.9"
       />
@@ -187,20 +191,20 @@ export function OrnateFrame({
       {/* Side decorative lines */}
       <Line
         x1={thickness}
-        y1={height / 2 - 20}
+        y1={validHeight / 2 - 20}
         x2={thickness}
-        y2={height / 2 + 20}
+        y2={validHeight / 2 + 20}
         stroke={accentColor}
-        strokeWidth={2}
+        strokeWidth={3}
         opacity="0.6"
       />
       <Line
-        x1={width - thickness}
-        y1={height / 2 - 20}
-        x2={width - thickness}
-        y2={height / 2 + 20}
+        x1={validWidth - thickness}
+        y1={validHeight / 2 - 20}
+        x2={validWidth - thickness}
+        y2={validHeight / 2 + 20}
         stroke={accentColor}
-        strokeWidth={2}
+        strokeWidth={3}
         opacity="0.6"
       />
     </Svg>

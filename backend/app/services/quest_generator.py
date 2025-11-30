@@ -11,11 +11,12 @@ except ImportError:
 
 class QuestGeneratorService:
     def __init__(self, openai_key: Optional[str] = None, gemini_key: Optional[str] = None):
+        self.openai_client = None
         self.gemini_model = None
         
         if GEMINI_AVAILABLE and gemini_key:
             genai.configure(api_key=gemini_key)
-            self.gemini_model = genai.GenerativeModel('gemini-pro')
+            self.gemini_model = genai.GenerativeModel('gemini-2.0-flash')
     
     async def get_user_performance(self, user_id: str) -> Dict[str, Any]:
         window_start = datetime.utcnow() - timedelta(days=7)

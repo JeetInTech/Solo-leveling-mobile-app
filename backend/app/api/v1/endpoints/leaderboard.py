@@ -68,6 +68,18 @@ async def get_weekly_leaderboard(limit: int = 100):
     
     return entries
 
+@router.get("/monthly", response_model=List[LeaderboardEntry])
+async def get_monthly_leaderboard(limit: int = 100):
+    """Get leaderboard for current month (uses global leaderboard as fallback)"""
+    # Since month_start column doesn't exist, just return global leaderboard
+    # In the future, you can add proper monthly tracking
+    return await get_global_leaderboard(limit)
+
+@router.get("/all-time", response_model=List[LeaderboardEntry])
+async def get_all_time_leaderboard(limit: int = 100):
+    """Get all-time leaderboard (same as global)"""
+    return await get_global_leaderboard(limit)
+
 @router.get("/my-rank")
 async def get_my_rank(user_id: str = Depends(get_current_user_id)):
     my_stats = supabase_admin.table("stats") \

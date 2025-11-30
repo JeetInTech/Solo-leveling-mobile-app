@@ -1,10 +1,10 @@
 import React, { useState, useEffect } from 'react'
-import { View, Text, ScrollView, TouchableOpacity, ActivityIndicator } from 'react-native'
+import { View, Text, ScrollView, TouchableOpacity, ActivityIndicator, StyleSheet } from 'react-native'
 import { router } from 'expo-router'
+import { LinearGradient } from 'expo-linear-gradient'
 import api from '../lib/api'
 import { Stats } from '../types'
-import { StatBar } from '../components'
-import { styles } from '../styles/screens/StatsScreenStyles'
+import { StatBar, BottomNav, OrnateFrame } from '../components'
 import { COLORS, ICONS } from '../theme'
 
 export default function StatsScreen() {
@@ -29,56 +29,64 @@ export default function StatsScreen() {
 
   if (loading) {
     return (
-      <View style={[styles.container, { justifyContent: 'center', alignItems: 'center' }]}>
-        <ActivityIndicator size="large" color={COLORS.primaryGlow} />
-      </View>
+      <LinearGradient colors={[COLORS.background, COLORS.backgroundDark]} style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
+        <ActivityIndicator size="large" color={COLORS.electricBlue} />
+      </LinearGradient>
     )
   }
 
   return (
-    <View style={styles.container}>
-      <ScrollView style={styles.scrollContent}>
+    <LinearGradient colors={[COLORS.background, COLORS.backgroundDark]} style={styles.container}>
+      <ScrollView style={styles.scrollContent} contentContainerStyle={{ paddingBottom: 100 }}>
+        {/* Header */}
         <View style={styles.header}>
           <TouchableOpacity onPress={() => router.back()}>
-            <Text style={{ color: COLORS.primaryGlow, fontSize: 24 }}>{ICONS.back}</Text>
+            <Text style={styles.backButton}>{ICONS.back}</Text>
           </TouchableOpacity>
-          <Text style={styles.title}>Your Stats</Text>
+          <Text style={styles.title}>⚔ YOUR STATS ⚔</Text>
           <View style={{ width: 24 }} />
         </View>
 
-        <View style={styles.overviewCard}>
+        {/* Overview Card */}
+        <LinearGradient
+          colors={['rgba(0, 217, 255, 0.1)', 'rgba(168, 85, 247, 0.05)']}
+          style={styles.overviewCard}
+        >
           <View style={styles.overviewRow}>
             <View style={styles.overviewItem}>
-              <Text style={styles.overviewLabel}>Level</Text>
+              <Text style={styles.overviewLabel}>LEVEL</Text>
               <Text style={styles.overviewValue}>{stats?.level || 0}</Text>
             </View>
+            <View style={styles.overviewDivider} />
             <View style={styles.overviewItem}>
-              <Text style={styles.overviewLabel}>Phase</Text>
+              <Text style={styles.overviewLabel}>PHASE</Text>
               <Text style={styles.overviewValue}>{stats?.phase || 'N/A'}</Text>
             </View>
+            <View style={styles.overviewDivider} />
             <View style={styles.overviewItem}>
-              <Text style={styles.overviewLabel}>Points</Text>
+              <Text style={styles.overviewLabel}>POINTS</Text>
               <Text style={styles.overviewValue}>{stats?.total_points || 0}</Text>
             </View>
           </View>
 
           <View style={styles.progressContainer}>
             <StatBar
-              label="Level Progress"
+              label="LEVEL PROGRESS"
               value={(stats?.level_progress || 0) * 100}
               maxValue={100}
-              color={COLORS.primaryGlow}
+              color={COLORS.electricBlue}
             />
           </View>
-        </View>
+        </LinearGradient>
 
+        {/* Time Range Toggle */}
         <View style={styles.toggleContainer}>
           <TouchableOpacity
             style={[styles.toggleButton, timeRange === 'week' && styles.toggleButtonActive]}
             onPress={() => setTimeRange('week')}
           >
             <Text style={[styles.toggleText, timeRange === 'week' && styles.toggleTextActive]}>
-              Weekly
+              WEEKLY
             </Text>
           </TouchableOpacity>
           <TouchableOpacity
@@ -86,23 +94,161 @@ export default function StatsScreen() {
             onPress={() => setTimeRange('month')}
           >
             <Text style={[styles.toggleText, timeRange === 'month' && styles.toggleTextActive]}>
-              Monthly
+              MONTHLY
             </Text>
           </TouchableOpacity>
         </View>
 
+        {/* Core Stats Section */}
         <View style={styles.statsSection}>
-          <Text style={styles.sectionTitle}>Core Stats</Text>
+          <Text style={styles.sectionTitle}>◈ CORE ATTRIBUTES ◈</Text>
           <View style={styles.statsList}>
-            <StatBar label="Strength" value={stats?.strength || 0} maxValue={100} />
-            <StatBar label="Discipline" value={stats?.discipline || 0} maxValue={100} />
-            <StatBar label="Intelligence" value={stats?.intelligence || 0} maxValue={100} />
-            <StatBar label="Vitality" value={stats?.vitality || 0} maxValue={100} />
-            <StatBar label="Focus" value={stats?.focus || 0} maxValue={100} />
-            <StatBar label="Skill" value={stats?.skill || 0} maxValue={100} />
+            <View style={styles.statCard}>
+              <StatBar label="STRENGTH" value={stats?.strength || 0} maxValue={100} color={COLORS.red} />
+            </View>
+            <View style={styles.statCard}>
+              <StatBar label="DISCIPLINE" value={stats?.discipline || 0} maxValue={100} color={COLORS.orange} />
+            </View>
+            <View style={styles.statCard}>
+              <StatBar label="INTELLIGENCE" value={stats?.intelligence || 0} maxValue={100} color={COLORS.electricBlue} />
+            </View>
+            <View style={styles.statCard}>
+              <StatBar label="VITALITY" value={stats?.vitality || 0} maxValue={100} color={COLORS.green} />
+            </View>
+            <View style={styles.statCard}>
+              <StatBar label="FOCUS" value={stats?.focus || 0} maxValue={100} color={COLORS.violetPurple} />
+            </View>
+            <View style={styles.statCard}>
+              <StatBar label="SKILL" value={stats?.skill || 0} maxValue={100} color={COLORS.gold} />
+            </View>
           </View>
         </View>
       </ScrollView>
-    </View>
+
+      {/* Navigation */}
+      <BottomNav />
+    </LinearGradient>
   )
 }
+
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+  },
+  scrollContent: {
+    flex: 1,
+  },
+  header: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    paddingHorizontal: 20,
+    paddingTop: 60,
+    paddingBottom: 20,
+  },
+  backButton: {
+    fontSize: 24,
+    color: COLORS.electricBlue,
+  },
+  title: {
+    fontSize: 20,
+    fontWeight: '700',
+    color: COLORS.electricBlue,
+    textShadowColor: COLORS.electricBlue,
+    textShadowOffset: { width: 0, height: 0 },
+    textShadowRadius: 10,
+    letterSpacing: 2,
+  },
+  overviewCard: {
+    marginHorizontal: 0,
+    marginBottom: 20,
+    borderTopWidth: 2,
+    borderBottomWidth: 2,
+    borderColor: COLORS.electricBlue,
+  },
+  overviewRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    paddingVertical: 20,
+  },
+  overviewItem: {
+    flex: 1,
+    alignItems: 'center',
+  },
+  overviewDivider: {
+    width: 1,
+    backgroundColor: COLORS.electricBlue,
+    opacity: 0.3,
+  },
+  overviewLabel: {
+    fontSize: 11,
+    color: COLORS.textDim,
+    fontWeight: '600',
+    marginBottom: 8,
+    letterSpacing: 1,
+  },
+  overviewValue: {
+    fontSize: 28,
+    fontWeight: '700',
+    color: COLORS.textWhite,
+    textShadowColor: COLORS.electricBlue,
+    textShadowOffset: { width: 0, height: 0 },
+    textShadowRadius: 8,
+  },
+  progressContainer: {
+    paddingHorizontal: 15,
+    paddingBottom: 15,
+  },
+  toggleContainer: {
+    flexDirection: 'row',
+    marginHorizontal: 20,
+    marginBottom: 25,
+    backgroundColor: COLORS.cardDark,
+    borderRadius: 12,
+    padding: 4,
+    borderWidth: 1,
+    borderColor: COLORS.electricBlue,
+  },
+  toggleButton: {
+    flex: 1,
+    paddingVertical: 12,
+    alignItems: 'center',
+    borderRadius: 8,
+  },
+  toggleButtonActive: {
+    backgroundColor: COLORS.electricBlue,
+  },
+  toggleText: {
+    fontSize: 13,
+    fontWeight: '600',
+    color: COLORS.textDim,
+    letterSpacing: 1,
+  },
+  toggleTextActive: {
+    color: COLORS.background,
+  },
+  statsSection: {
+    paddingHorizontal: 20,
+  },
+  sectionTitle: {
+    fontSize: 16,
+    fontWeight: '700',
+    color: COLORS.electricBlue,
+    marginBottom: 15,
+    textAlign: 'center',
+    letterSpacing: 2,
+    textShadowColor: COLORS.electricBlue,
+    textShadowOffset: { width: 0, height: 0 },
+    textShadowRadius: 10,
+  },
+  statsList: {
+    gap: 16,
+  },
+  statCard: {
+    backgroundColor: COLORS.cardDark,
+    borderRadius: 12,
+    padding: 20,
+    borderWidth: 1,
+    borderColor: COLORS.electricBlue,
+  },
+})
