@@ -136,11 +136,18 @@ export interface UserOnboarding {
   full_name?: string
   age_range?: string
   fitness_level?: 'beginner' | 'intermediate' | 'advanced'
-  primary_goals: string[]
+  primary_goals?: string[]
   motivation_style?: 'challenging' | 'supportive' | 'systematic' | 'gamified'
   preferred_communication?: 'formal' | 'casual' | 'anime_style'
+  daily_schedule?: any
+  stress_management_preferences?: any
+  health_conditions?: string[]
+  interests?: string[]
   solo_leveling_knowledge?: 'none' | 'basic' | 'fan' | 'expert'
+  device_permissions?: any
+  ai_interaction_preferences?: any
   onboarding_completed_at?: string
+  created_at?: string
 }
 
 export interface QuestResetSchedule {
@@ -149,7 +156,112 @@ export interface QuestResetSchedule {
   reset_type: 'daily' | 'weekly' | 'monthly' | 'yearly'
   reset_time: string
   timezone: string
+  custom_schedule?: any
+  last_reset?: string
+  next_reset?: string
   auto_generate_quests: boolean
-  next_reset: string
+  quest_generation_rules?: any
   is_active: boolean
+  created_at?: string
+}
+
+export interface UserBehaviorProfile {
+  user_id: string
+  preferred_difficulty: number
+  optimal_quest_times: number[]
+  motivation_triggers: string[]
+  completion_patterns: any
+  stress_indicators: any
+  energy_levels: any
+  personality_traits: any
+  prediction_accuracy: number
+  data_quality_score: number
+  last_updated: string
+}
+
+export interface AIPrediction {
+  id: string
+  user_id: string
+  quest_id?: string
+  prediction_type: string
+  predicted_value: number
+  confidence_score: number
+  actual_outcome?: number
+  prediction_accuracy?: number
+  factors_considered: any
+  recommendations: string[]
+  created_at: string
+}
+
+export interface QuestTemplate {
+  id: string
+  category: string
+  template_name: string
+  description?: string
+  base_difficulty: number
+  required_level: number
+  stat_targets: string[]
+  reward_formula: any
+  ai_generation_prompt?: string
+  success_criteria: any
+  unlock_conditions: any
+  tags: string[]
+  is_active: boolean
+  created_by_user: boolean
+  usage_count: number
+  success_rate: number
+  created_at: string
+}
+
+export interface VoiceInteraction {
+  id: string
+  user_id: string
+  interaction_type: string
+  user_input: string
+  ai_response: string
+  intent_detected?: string
+  confidence_score: number
+  context_data: any
+  response_time_ms?: number
+  user_satisfaction?: number
+  follow_up_action?: string
+  created_at: string
+}
+
+export interface QuestCompletionHistory {
+  id: string
+  user_id: string
+  quest_id: string
+  completed_at: string
+  completion_time_minutes?: number
+  difficulty_rating: number
+  satisfaction_rating: number
+  notes?: string
+  metadata: any
+  created_at: string
+}
+
+export interface QuestPerformanceAnalytics {
+  id: string
+  user_id: string
+  analysis_date: string
+  quest_type: string
+  total_quests: number
+  completed_quests: number
+  completion_rate: number
+  average_difficulty: number
+  average_satisfaction: number
+  preferred_categories: string[]
+  optimal_quest_times: number[]
+  streak_count: number
+  total_points_earned: number
+  metadata: any
+  created_at: string
+}
+
+export interface LogoutRestriction {
+  type: string
+  reason: string
+  can_override: boolean
+  override_penalty?: string
 }

@@ -1,8 +1,11 @@
 import React from 'react'
 import { View, TouchableOpacity, Text, StyleSheet } from 'react-native'
-import { LinearGradient } from 'expo-linear-gradient'
-import { router, usePathname } from 'expo-router'
+import LinearGradient from 'react-native-linear-gradient'
+import { useNavigation, useRoute } from '@react-navigation/native'
+import type { NativeStackNavigationProp } from '@react-navigation/native-stack'
 import { COLORS, ICONS } from '../theme'
+
+type NavigationProp = NativeStackNavigationProp<any>;
 
 interface NavItem {
   route: string
@@ -11,18 +14,19 @@ interface NavItem {
 }
 
 const navItems: NavItem[] = [
-  { route: '/home', icon: ICONS.home, label: 'Home' },
-  { route: '/stats', icon: ICONS.stats, label: 'Stats' },
-  { route: '/leaderboard', icon: ICONS.leaderboard, label: 'Ranks' },
-  { route: '/achievements', icon: ICONS.achievements, label: 'Badges' },
-  { route: '/settings', icon: ICONS.settings, label: 'Settings' },
+  { route: 'Home', icon: ICONS.home, label: 'Home' },
+  { route: 'Stats', icon: ICONS.stats, label: 'Stats' },
+  { route: 'Leaderboard', icon: ICONS.leaderboard, label: 'Ranks' },
+  { route: 'Achievements', icon: ICONS.achievements, label: 'Badges' },
+  { route: 'Settings', icon: ICONS.settings, label: 'Settings' },
 ]
 
 export function BottomNav() {
-  const pathname = usePathname()
+  const navigation = useNavigation<NavigationProp>();
+  const route = useRoute();
 
-  const isActive = (route: string) => {
-    return pathname === route
+  const isActive = (routeName: string) => {
+    return route.name === routeName;
   }
 
   return (
@@ -34,7 +38,7 @@ export function BottomNav() {
         <TouchableOpacity
           key={item.route}
           style={styles.navItem}
-          onPress={() => router.push(item.route as any)}
+          onPress={() => navigation.navigate(item.route)}
         >
           <Text style={[
             styles.navIcon,

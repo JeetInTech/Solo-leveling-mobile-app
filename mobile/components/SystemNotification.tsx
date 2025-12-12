@@ -1,6 +1,6 @@
 import React, { useEffect, useRef } from 'react'
 import { View, Text, Modal, TouchableOpacity, Animated, StyleSheet, Dimensions } from 'react-native'
-import { LinearGradient } from 'expo-linear-gradient'
+import LinearGradient from 'react-native-linear-gradient'
 import { COLORS } from '../theme'
 import Svg, { Path, Rect } from 'react-native-svg'
 

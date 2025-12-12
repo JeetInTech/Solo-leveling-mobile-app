@@ -1,11 +1,12 @@
 import { createClient } from '@supabase/supabase-js'
 import AsyncStorage from '@react-native-async-storage/async-storage'
+import { SUPABASE_URL, SUPABASE_ANON_KEY } from '@env'
 
-const supabaseUrl = process.env.EXPO_PUBLIC_SUPABASE_URL || 'https://placeholder.supabase.co'
-const supabaseAnonKey = process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY || 'placeholder-key'
+const supabaseUrl = SUPABASE_URL || 'https://placeholder.supabase.co'
+const supabaseAnonKey = SUPABASE_ANON_KEY || 'placeholder-key'
 
-if (!process.env.EXPO_PUBLIC_SUPABASE_URL) {
-  console.warn('⚠️ EXPO_PUBLIC_SUPABASE_URL not set. Using placeholder. Create .env file to configure.')
+if (!SUPABASE_URL) {
+  console.warn('⚠️ SUPABASE_URL not set. Using placeholder. Create .env file to configure.')
 }
 
 export const supabase = createClient(supabaseUrl, supabaseAnonKey, {
@@ -16,3 +17,5 @@ export const supabase = createClient(supabaseUrl, supabaseAnonKey, {
     detectSessionInUrl: false,
   },
 })
+
+

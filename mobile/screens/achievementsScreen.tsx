@@ -1,13 +1,17 @@
 import React, { useState, useEffect } from 'react'
 import { View, Text, ScrollView, TouchableOpacity, ActivityIndicator, StyleSheet } from 'react-native'
-import { router } from 'expo-router'
-import { LinearGradient } from 'expo-linear-gradient'
+import { useNavigation } from '@react-navigation/native'
+import type { NativeStackNavigationProp } from '@react-navigation/native-stack'
+import LinearGradient from 'react-native-linear-gradient'
 import api from '../lib/api'
 import { Achievement } from '../types'
 import { AchievementBadge, BottomNav } from '../components'
 import { COLORS, ICONS } from '../theme'
 
+type NavigationProp = NativeStackNavigationProp<any>;
+
 export default function AchievementScreen() {
+  const navigation = useNavigation<NavigationProp>();
   const [achievements, setAchievements] = useState<Achievement[]>([])
   const [loading, setLoading] = useState(true)
   const [filter, setFilter] = useState<'all' | 'unlocked' | 'locked'>('all')
@@ -47,7 +51,7 @@ export default function AchievementScreen() {
       <ScrollView style={styles.scrollContent} contentContainerStyle={{ paddingBottom: 100 }}>
         {/* Header */}
         <View style={styles.header}>
-          <TouchableOpacity onPress={() => router.back()}>
+          <TouchableOpacity onPress={() => navigation.goBack()}>
             <Text style={styles.backButton}>{ICONS.back}</Text>
           </TouchableOpacity>
           <Text style={styles.title}>✦ ACHIEVEMENTS ✦</Text>

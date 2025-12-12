@@ -1,6 +1,6 @@
 import React from 'react'
 import { View, Text } from 'react-native'
-import { LinearGradient } from 'expo-linear-gradient'
+import LinearGradient from 'react-native-linear-gradient'
 import { styles } from '../styles/components/AchievementBadgeStyles'
 import { COLORS, ACHIEVEMENT_ICONS, ACHIEVEMENT_NAMES } from '../theme'
 

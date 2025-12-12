@@ -1,13 +1,17 @@
 import React, { useState, useEffect } from 'react'
 import { View, Text, ScrollView, TouchableOpacity, ActivityIndicator, StyleSheet } from 'react-native'
-import { router } from 'expo-router'
-import { LinearGradient } from 'expo-linear-gradient'
+import { useNavigation } from '@react-navigation/native'
+import type { NativeStackNavigationProp } from '@react-navigation/native-stack'
+import LinearGradient from 'react-native-linear-gradient'
 import api from '../lib/api'
 import { LeaderboardEntry } from '../types'
 import { LeaderboardEntryCard, BottomNav } from '../components'
 import { COLORS, ICONS } from '../theme'
 
+type NavigationProp = NativeStackNavigationProp<any>;
+
 export default function LeaderboardScreen() {
+  const navigation = useNavigation<NavigationProp>();
   const [entries, setEntries] = useState<LeaderboardEntry[]>([])
   const [loading, setLoading] = useState(true)
   const [timeRange, setTimeRange] = useState<'weekly' | 'monthly' | 'all-time'>('weekly')
@@ -100,7 +104,7 @@ export default function LeaderboardScreen() {
       <ScrollView style={styles.scrollContent} contentContainerStyle={{ paddingBottom: 100 }}>
         {/* Header */}
         <View style={styles.header}>
-          <TouchableOpacity onPress={() => router.back()}>
+          <TouchableOpacity onPress={() => navigation.goBack()}>
             <Text style={styles.backButton}>{ICONS.back}</Text>
           </TouchableOpacity>
           <Text style={styles.title}>♛ HUNTER RANKS ♛</Text>

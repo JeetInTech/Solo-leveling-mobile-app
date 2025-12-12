@@ -1,10 +1,11 @@
 import axios from 'axios'
 import { supabase } from './supabase'
+import { API_BASE_URL } from '@env'
 
-const API_BASE_URL = process.env.EXPO_PUBLIC_API_BASE_URL || 'http://localhost:8000/api/v1'
+const baseURL = API_BASE_URL || 'http://localhost:8000/api/v1'
 
 const api = axios.create({
-  baseURL: API_BASE_URL,
+  baseURL,
   headers: {
     'Content-Type': 'application/json',
   },

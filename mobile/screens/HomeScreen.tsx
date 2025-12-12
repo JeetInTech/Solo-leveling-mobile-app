@@ -1,7 +1,8 @@
 import React, { useState, useEffect } from 'react'
 import { View, Text, ScrollView, TouchableOpacity, ActivityIndicator, Animated, StyleSheet, Dimensions, Alert } from 'react-native'
-import { LinearGradient } from 'expo-linear-gradient'
-import { router } from 'expo-router'
+import LinearGradient from 'react-native-linear-gradient'
+import { useNavigation } from '@react-navigation/native'
+import type { NativeStackNavigationProp } from '@react-navigation/native-stack'
 import AsyncStorage from '@react-native-async-storage/async-storage'
 import api from '../lib/api'
 import { shadowMascots } from '../lib/aiService'
@@ -11,7 +12,10 @@ import { COLORS, ICONS } from '../theme'
 
 const { width } = Dimensions.get('window')
 
+type NavigationProp = NativeStackNavigationProp<any>;
+
 export default function HomeScreen() {
+  const navigation = useNavigation<NavigationProp>();
   const [stats, setStats] = useState<Stats | null>(null)
   const [quests, setQuests] = useState<Quest[]>([])
   const [mascot, setMascot] = useState<ShadowMascot | null>(null)
@@ -143,7 +147,7 @@ export default function HomeScreen() {
             <Text style={styles.title}>SOLO LEVELING</Text>
             <TouchableOpacity
               style={styles.profileButton}
-              onPress={() => router.push('/profile')}
+              onPress={() => navigation.navigate('Profile')}
             >
               <Text style={styles.profileIcon}>{ICONS.user}</Text>
             </TouchableOpacity>
@@ -210,7 +214,7 @@ export default function HomeScreen() {
             <Text style={styles.sectionTitle}>{ICONS.quest} DAILY QUESTS</Text>
             <TouchableOpacity
               style={styles.addQuestButton}
-              onPress={() => router.push('/create-quest')}
+              onPress={() => navigation.navigate('CreateQuest')}
             >
               <Text style={styles.addQuestIcon}>+</Text>
             </TouchableOpacity>
@@ -242,7 +246,7 @@ export default function HomeScreen() {
                 <QuestCard
                   key={quest.id}
                   quest={quest}
-                  onPress={() => router.push(`/quest/${quest.id}`)}
+                  onPress={() => navigation.navigate('QuestDetail', { questId: quest.id })}
                   onStart={handleStartQuest}
                   onComplete={handleCompleteQuest}
                   completing={completingQuest === quest.id}

@@ -1,13 +1,16 @@
 import React, { useState, useEffect } from 'react'
 import { View, Text, ScrollView, TouchableOpacity, StyleSheet, Dimensions, TextInput, Modal, Alert } from 'react-native'
-import { LinearGradient } from 'expo-linear-gradient'
-import { router } from 'expo-router'
+import LinearGradient from 'react-native-linear-gradient'
+import { useNavigation } from '@react-navigation/native'
+import type { NativeStackNavigationProp } from '@react-navigation/native-stack'
 import { COLORS, ICONS } from '../theme'
 import { BottomNav, AchievementBadge } from '../components'
 import api from '../lib/api'
 import Svg, { Path, Rect, Circle } from 'react-native-svg'
 
 const { width } = Dimensions.get('window')
+
+type NavigationProp = NativeStackNavigationProp<any>;
 
 interface UserProfile {
   username: string
@@ -36,6 +39,7 @@ interface Achievement {
 }
 
 export default function ProfileScreen() {
+  const navigation = useNavigation<NavigationProp>();
   const [profile, setProfile] = useState<UserProfile | null>(null)
   const [achievements, setAchievements] = useState<Achievement[]>([])
   const [loading, setLoading] = useState(true)
@@ -137,7 +141,7 @@ export default function ProfileScreen() {
         <ScrollView contentContainerStyle={styles.scrollContent}>
           {/* Back and Edit buttons */}
           <View style={styles.headerButtons}>
-            <TouchableOpacity style={styles.backButton} onPress={() => router.back()}>
+            <TouchableOpacity style={styles.backButton} onPress={() => navigation.goBack()}>
               <Text style={styles.backText}>←</Text>
             </TouchableOpacity>
             <TouchableOpacity 

@@ -1,6 +1,6 @@
 import React from 'react'
 import { View, Text, Animated } from 'react-native'
-import { LinearGradient } from 'expo-linear-gradient'
+import LinearGradient from 'react-native-linear-gradient'
 import { styles } from '../styles/components/StatBarStyles'
 import { COLORS } from '../theme'
 

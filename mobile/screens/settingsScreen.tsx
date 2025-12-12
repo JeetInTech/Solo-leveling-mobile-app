@@ -1,12 +1,16 @@
 import React, { useState } from 'react'
 import { View, Text, ScrollView, TouchableOpacity, Switch, Alert, StyleSheet } from 'react-native'
-import { router } from 'expo-router'
-import { LinearGradient } from 'expo-linear-gradient'
+import { useNavigation } from '@react-navigation/native'
+import type { NativeStackNavigationProp } from '@react-navigation/native-stack'
+import LinearGradient from 'react-native-linear-gradient'
 import { useAuth } from '../contexts/AuthContext'
 import { BottomNav } from '../components'
 import { COLORS, ICONS } from '../theme'
 
+type NavigationProp = NativeStackNavigationProp<any>;
+
 export default function SettingsScreen() {
+  const navigation = useNavigation<NavigationProp>();
   const { signOut } = useAuth()
   const [notificationsEnabled, setNotificationsEnabled] = useState(true)
   const [stepsEnabled, setStepsEnabled] = useState(false)
@@ -107,7 +111,7 @@ export default function SettingsScreen() {
           
           <TouchableOpacity
             style={styles.button}
-            onPress={() => router.push('/profile')}
+            onPress={() => navigation.navigate('Profile')}
           >
             <LinearGradient
               colors={[COLORS.cardDark, COLORS.backgroundDark]}

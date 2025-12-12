@@ -1,12 +1,16 @@
 import React, { useState } from 'react'
 import { View, Text, TextInput, ScrollView, TouchableOpacity, Alert, StyleSheet } from 'react-native'
-import { LinearGradient } from 'expo-linear-gradient'
-import { router } from 'expo-router'
+import LinearGradient from 'react-native-linear-gradient'
+import { useNavigation } from '@react-navigation/native'
+import type { NativeStackNavigationProp } from '@react-navigation/native-stack'
 import { COLORS, ICONS } from '../theme'
 import { GlowButton, BottomNav } from '../components'
 import api from '../lib/api'
 
+type NavigationProp = NativeStackNavigationProp<any>;
+
 export default function CreateQuestScreen() {
+  const navigation = useNavigation<NavigationProp>();
   const [title, setTitle] = useState('')
   const [description, setDescription] = useState('')
   const [duration, setDuration] = useState('')
@@ -52,7 +56,7 @@ export default function CreateQuestScreen() {
       Alert.alert(
         'Quest Created!',
         'Your custom quest has been added successfully.',
-        [{ text: 'OK', onPress: () => router.back() }]
+        [{ text: 'OK', onPress: () => navigation.goBack() }]
       )
     } catch (error) {
       console.error('Failed to create quest:', error)
@@ -71,7 +75,7 @@ export default function CreateQuestScreen() {
         <ScrollView style={styles.scrollView} contentContainerStyle={styles.content}>
           {/* Header */}
           <View style={styles.header}>
-            <TouchableOpacity style={styles.backButton} onPress={() => router.back()}>
+            <TouchableOpacity style={styles.backButton} onPress={() => navigation.goBack()}>
               <Text style={styles.backIcon}>←</Text>
             </TouchableOpacity>
             <Text style={styles.headerTitle}>Create Quest</Text>
